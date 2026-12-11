@@ -51,7 +51,7 @@ create table presences(
 
 create table visites(
   id uuid primary key default gen_random_uuid(), membre_id uuid not null references membres(id) on delete cascade,
-  date_visite date not null, motif text, lieu text, visiteur text, compte_rendu text, besoins text,
+  date_visite date not null, type_action text not null default 'visite' check (type_action in ('appel','visite')), motif text, lieu text, visiteur text, compte_rendu text, besoins text,
   actions text, prochaine_visite date, created_at timestamptz default now());
 
 create table baptemes(

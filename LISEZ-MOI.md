@@ -8,7 +8,7 @@ et se recharge toute seule au retour de la connexion.
 
 ## Mise en route (une seule fois)
 1. Créer un NOUVEAU projet Supabase pour Bloom (ne pas réutiliser celui de l'église : les données restent séparées).
-2. Supabase > SQL Editor : exécuter `sql/schema.sql`, puis `sql/02_roles.sql` (droits des rôles appliqués côté base), puis `sql/03_caisse.sql` (caisse).
+2. Supabase > SQL Editor : exécuter `sql/schema.sql`, puis `sql/02_roles.sql` (droits des rôles appliqués côté base), puis `sql/03_caisse.sql` (caisse), puis `sql/04_droits_api.sql` (droits d'accès de l'API : obligatoire sur les projets Supabase récents, sinon l'application déconnecte l'utilisateur juste après la connexion). Base déjà en service avant l'ajout « appel ou visite » : exécuter aussi `sql/05_type_action.sql`.
 3. Authentication > Providers > Email : **désactiver « Confirm email »**.
 4. Project Settings > API : copier l'URL et la clé `anon` dans `js/config.js`.
 5. Authentication > Users > Add user : `admin@bloom-app.com` + mot de passe (« Auto confirm user » coché).

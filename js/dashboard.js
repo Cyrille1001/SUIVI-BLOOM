@@ -33,7 +33,7 @@ boot('dashboard', 'Tableau de bord', async () => {
 
   const card = (l, v, icon, c) => `<div class="stat ic c-${c}"><span class="si">${ico(icon)}</span><div><b data-n="${v}">0</b><span>${l}</span></div></div>`;
   $('#cards').innerHTML = card('Membres enregistrés', membres.length, 'users', 'pri') + card('Nouveaux membres (30 jours)', nouveaux, 'userplus', 'gold') + card(`Membres actifs (${P.jours_actif} jours)`, actifs, 'pulse', 'ok')
-    + card('Membres baptisés', baptises, 'drop', 'sky') + card('En attente de baptême', attente, 'clock', 'warn') + card('Personnes visitées', visites.size, 'pin', 'pri')
+    + card('Membres baptisés', baptises, 'drop', 'sky') + card('En attente de baptême', attente, 'clock', 'warn') + card('Personnes contactées', visites.size, 'pin', 'pri')
     + card(dernier ? `Absents au dernier culte (${fmtDate(dernier.date)})` : 'Absents au dernier culte', absents, 'userx', 'bad') + card('Absents à la dernière cellule', absCel.size, 'userx', 'warn') + card('Anniversaires du mois', anniv.length, 'gift', 'ok');
 
   /* Solde en caisse (visible des responsables ; un clic ouvre la page Caisse) */

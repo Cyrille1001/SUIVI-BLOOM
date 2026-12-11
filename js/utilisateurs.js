@@ -6,7 +6,7 @@ async function loadUsers() {
     const R = { admin: 'Administrateur', responsable: 'Responsable', serviteur: 'Serviteur' };
     $('#pane-usr').innerHTML = `<div class="bar"><button class="btn" id="nu">＋ Nouvel utilisateur</button></div><div class="panel">${table(['Utilisateur', 'Nom', 'Rôle', 'Statut', ''], data.map(u => [esc(u.username), esc(u.nom || ''), R[u.role], u.actif ? badge('Actif', 'ok') : badge('Désactivé', 'b'),
       u.id === ME.id ? '<small>Vous</small>' : `<button class="btn sm ghost" onclick="editUser('${u.id}')">Modifier</button>`]), 'Aucun utilisateur.')}</div>
-      <p style="color:var(--mut)">Administrateur : tout. Responsable : tout sauf les utilisateurs. Serviteur : saisie (membres, présences, visites) sans archivage ni décisions de baptême. Pour réinitialiser le mot de passe d'un utilisateur, passez par Supabase > Authentication.</p>`;
+      <p style="color:var(--mut)">Administrateur : tout. Responsable : tout sauf les utilisateurs. Serviteur : saisie (membres, présences, actions à mener) sans archivage ni décisions de baptême. Pour réinitialiser le mot de passe d'un utilisateur, passez par Supabase > Authentication.</p>`;
     window._users = data; $('#nu').onclick = newUser;
   });
 }

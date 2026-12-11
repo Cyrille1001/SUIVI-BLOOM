@@ -1,6 +1,6 @@
 /* ===== Socle commun : client Supabase, utilitaires, icônes, layout, calculs de présence ===== */
 if (typeof supabase === 'undefined') {
-  document.body.innerHTML = '<div style="font:16px system-ui;max-width:420px;margin:12vh auto;padding:24px;text-align:center"><h2>Chargement impossible</h2><p>Un fichier de l\'application n\'a pas pu être chargé. Vérifiez votre connexion Internet puis actualisez la page.</p><button onclick="location.reload()" style="padding:10px 18px;border:0;border-radius:10px;background:#006c69;color:#fff;font:inherit;cursor:pointer">Réessayer</button></div>';
+  document.body.innerHTML = '<div style="font:16px system-ui;max-width:420px;margin:12vh auto;padding:24px;text-align:center"><h2>Chargement impossible</h2><p>Un fichier de l\'application n\'a pas pu être chargé. Vérifiez votre connexion Internet puis actualisez la page.</p><button onclick="location.reload()" style="padding:10px 18px;border:0;border-radius:10px;background:#d41a68;color:#fff;font:inherit;cursor:pointer">Réessayer</button></div>';
   throw new Error('supabase non chargé');
 }
 const CFG = window.BLOOM_CONFIG;
@@ -279,7 +279,7 @@ const MENU = [
   ['Général', [['dashboard', 'Tableau de bord', 'home']]],
   ['Membres', [['membres', 'Liste des membres', 'users'], ['import', 'Importer des membres', 'upload', 'admin'], ['anniversaires', 'Anniversaires', 'gift']]],
   ['Participation', [['presences', 'Cultes et cellules', 'check'], ['synthese', 'Synthèse par membre', 'list'], ['statistiques', 'Statistiques', 'chart'], ['cellules', 'Cellules', 'grid']]],
-  ['Suivi pastoral', [['a-visiter', 'À visiter', 'bell'], ['visites', 'Visites', 'pin']]],
+  ['Suivi pastoral', [['a-visiter', 'À visiter', 'bell'], ['visites', 'Actions à mener', 'pin']]],
   ['Baptême', [['candidats-bapteme', 'Candidats', 'drop'], ['suivi-bapteme', 'Suivi et décisions', 'clock'], ['baptises', 'Personnes baptisées', 'award']]],
   ['Église', [['evenements', 'Événements', 'calendar'], ['rapports', 'Rapports', 'file']]],
   ['Finances', [['caisse', 'Caisse', 'wallet', 'resp']]],
@@ -289,7 +289,7 @@ const ROLES = { admin: 'Administrateur', responsable: 'Responsable', serviteur: 
 const SUBS = {
   'Tableau de bord': "Vue d'ensemble de la vie des membres de Bloom", 'Membres': 'Tous les membres, du premier contact à l\'intégration', 'Fiche membre': 'Toutes les informations du membre au même endroit',
   'Cultes et cellules': 'Créez un culte ou une cellule, pointez les présences, cliquez sur une date pour le détail', 'Synthèse par membre': 'Présences et absences de chacun, cultes et cellules séparés', 'Statistiques de participation': 'Effectifs et taux de présence',
-  'Cellules': 'Les groupes de maison et leurs responsables', 'Visites': 'Historique des visites effectuées', 'Membres à visiter': 'Membres absents à visiter et visites planifiées',
+  'Cellules': 'Les groupes de maison et leurs responsables', 'Actions à mener': 'Historique des appels et des visites effectués', 'Membres à visiter': 'Membres absents à visiter et visites planifiées',
   'Candidats au baptême': 'Membres réguliers prêts à être proposés', 'Suivi des baptêmes': 'Décisions après validation pastorale', 'Personnes baptisées': 'Registre des baptêmes',
   'Anniversaires': 'Par mois ou par semaine', 'Événements et programmes': 'Calendrier et comptes rendus', 'Caisse': "Quêtes, offrandes et dépenses de Bloom", 'Rapports et statistiques': 'Bilans mensuels et annuels', 'Paramètres': 'Votre compte et les règles de suivi', 'Utilisateurs': 'Comptes et droits d\'accès', 'Importer des membres': 'Reprendre une liste existante (fichier CSV Excel)'
 };
@@ -339,6 +339,10 @@ function offlineScreen() {
 window.addEventListener('offline', () => netBanner(true));
 window.addEventListener('online', () => { netBanner(false); if (window._offlineScreen) location.reload(); else toast('Connexion rétablie'); });
 if (!navigator.onLine) netBanner(true);
+
+const TYPES_ACTION = { appel: 'Appel', visite: 'Visite' };
+const typeAction = t => TYPES_ACTION[t] || 'Visite';
+const badgeType = t => badge(typeAction(t), t === 'appel' ? 'g' : 'ok');
 
 async function boot(page, title, fn) {
   const pb = document.createElement('div'); pb.id = 'progress'; document.body.appendChild(pb);
