@@ -5,7 +5,7 @@ create or replace function is_resp() returns boolean language sql security defin
 $$ select exists(select 1 from profiles where id=auth.uid() and actif and role in ('admin','responsable')) $$;
 
 do $$ declare t text; begin
-  foreach t in array array['membres','cellules','reunions','presences','visites','evenements','historique'] loop
+  foreach t in array array['membres','cellules','departements','reunions','presences','visites','evenements','historique'] loop
     execute format('drop policy if exists "acces_%1$s" on %1$I', t);
     execute format('create policy "lire_%1$s" on %1$I for select to authenticated using (is_active())', t);
     execute format('create policy "ajouter_%1$s" on %1$I for insert to authenticated with check (is_active())', t);

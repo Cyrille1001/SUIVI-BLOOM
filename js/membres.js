@@ -1,4 +1,4 @@
-let MEMBRES = [], CELS = [];
+let MEMBRES = [], CELS = [], DEPS = [];
 boot('membres', 'Membres', async () => {
   await reload();
   $('#q').oninput = $('#fs').onchange = $('#fb').onchange = render;
@@ -7,9 +7,10 @@ boot('membres', 'Membres', async () => {
 });
 
 async function reload() {
-  [MEMBRES, CELS] = await Promise.all([
+  [MEMBRES, CELS, DEPS] = await Promise.all([
     fetchAll(() => sb.from('membres').select('*').order('nom_prenoms').order('id')),
-    fetchAll(() => sb.from('cellules').select('id,nom').order('nom'))]);
+    fetchAll(() => sb.from('cellules').select('id,nom').order('nom')),
+    fetchAll(() => sb.from('departements').select('id,nom').order('nom'))]);
   render();
 }
 
@@ -22,24 +23,24 @@ function filtered() {
 }
 
 function exportCSV() {
-  const cn = Object.fromEntries(CELS.map(c => [c.id, c.nom])), L = filtered();
+  const cn = Object.fromEntries(CELS.map(c => [c.id, c.nom])), dn = Object.fromEntries(DEPS.map(d => [d.id, d.nom])), L = filtered();
   if (!L.length) return toast('Aucune fiche à exporter.', 'bad');
-  downloadCSV(`membres-${today()}.csv`, ['Matricule', 'Nom et prénoms', 'Sexe', 'Date de naissance', 'Téléphone', 'Habitation', 'Situation', 'Établissement / travail', 'Parent / tuteur', 'Tél. parent / tuteur', 'Cellule', 'Intégration', 'Nouveau converti', 'Baptisé', 'Date du baptême'],
-    L.map(m => [m.matricule, m.nom_prenoms, m.sexe, fmtDate(m.date_naissance), m.telephone, m.lieu_habitation, m.situation, m.lieu_travail, m.tuteur_nom, m.tuteur_telephone, cn[m.cellule_id], fmtDate(m.date_integration), m.nouveau_converti ? 'Oui' : 'Non', m.baptise ? 'Oui' : 'Non', fmtDate(m.date_bapteme)]));
+  downloadCSV(`membres-${today()}.csv`, ['Matricule', 'Nom et prénoms', 'Sexe', 'Date de naissance', 'Téléphone', 'Habitation', 'Situation', 'Établissement / travail', 'Parent / tuteur', 'Tél. parent / tuteur', 'Cellule', 'Département', 'Intégration', 'Nouveau converti', 'Baptisé', 'Date du baptême'],
+    L.map(m => [m.matricule, m.nom_prenoms, m.sexe, fmtDate(m.date_naissance), m.telephone, m.lieu_habitation, m.situation, m.lieu_travail, m.tuteur_nom, m.tuteur_telephone, cn[m.cellule_id], dn[m.departement_id], fmtDate(m.date_integration), m.nouveau_converti ? 'Oui' : 'Non', m.baptise ? 'Oui' : 'Non', fmtDate(m.date_bapteme)]));
   toast(`${L.length} fiche(s) exportée(s).`);
 }
 
 function render() {
   const q = $('#q').value.trim().toLowerCase(), fs = $('#fs').value, fb = $('#fb').value;
-  const cn = Object.fromEntries(CELS.map(c => [c.id, c.nom]));
+  const cn = Object.fromEntries(CELS.map(c => [c.id, c.nom])), dn = Object.fromEntries(DEPS.map(d => [d.id, d.nom]));
   const rows = filtered()
     .map(m => [
       `<div class="who">${avatar(m)}<div>${lienMembre(m)}<br><small>${esc(m.matricule)}${m.date_naissance ? ' · ' + age(m.date_naissance) + ' ans' : ''}</small></div></div>`,
-      m.sexe || '—', esc(m.telephone || '—'), esc(m.lieu_habitation || '—'), esc(cn[m.cellule_id] || '—'),
+      m.sexe || '—', esc(m.telephone || '—'), esc(m.lieu_habitation || '—'), esc(cn[m.cellule_id] || '—'), esc(dn[m.departement_id] || '—'),
       [m.baptise ? badge('Baptisé', 'ok') : '', m.nouveau_converti ? badge('Nouveau converti', 'g') : '', m.archive ? badge('Archivé', 'b') : ''].join(' '),
       `<button class="btn sm ghost" onclick="edit('${m.id}')">Modifier</button><button class="btn sm ghost" onclick="histo('${m.id}')">Historique</button>` +
       (isResp() ? `<button class="btn sm ${m.archive ? '' : 'red'}" onclick="archive('${m.id}',${!m.archive})">${m.archive ? 'Restaurer' : 'Archiver'}</button>` : '')]);
-  $('#list').innerHTML = `<p style="margin:0 0 8px;color:var(--mut)">${rows.length} fiche(s)</p>` + table(['Membre', 'Sexe', 'Téléphone', 'Habitation', 'Cellule', 'Statut', 'Actions'], rows, 'Aucun membre trouvé.');
+  $('#list').innerHTML = `<p style="margin:0 0 8px;color:var(--mut)">${rows.length} fiche(s)</p>` + table(['Membre', 'Sexe', 'Téléphone', 'Habitation', 'Cellule', 'Département', 'Statut', 'Actions'], rows, 'Aucun membre trouvé.');
 }
 
 let PHOTO = null;
@@ -60,6 +61,7 @@ function edit(id) {
       <label class="f"><span>Parent ou tuteur à contacter</span><input name="tuteur_nom"></label>
       <label class="f"><span>Téléphone du parent ou tuteur</span><input name="tuteur_telephone" type="tel"></label>
       <label class="f full"><span>Cellule</span><select name="cellule_id"><option value="">Aucune</option>${CELS.map(c => `<option value="${c.id}">${esc(c.nom)}</option>`).join('')}</select></label>
+      <label class="f full"><span>Département</span><select name="departement_id"><option value="">Aucun</option>${DEPS.map(d => `<option value="${d.id}">${esc(d.nom)}</option>`).join('')}</select></label>
       <label class="f chk"><input type="checkbox" name="nouveau_converti"> Nouveau converti</label>
       <label class="f chk"><input type="checkbox" name="souhaite_membre"> Souhaite devenir membre de Bloom</label>
       <label class="f chk"><input type="checkbox" name="baptise" id="bp"> Est baptisé</label>

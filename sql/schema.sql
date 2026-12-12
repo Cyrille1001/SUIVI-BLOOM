@@ -23,6 +23,10 @@ create table cellules(
   id uuid primary key default gen_random_uuid(), nom text not null, responsable text, lieu text,
   jour text, heure text, created_at timestamptz default now());
 
+create table departements(
+  id uuid primary key default gen_random_uuid(), nom text not null unique, responsable text, created_at timestamptz default now());
+insert into departements(nom) values ('ADN'),('Chantre'),('Portier (service d''accueil)'),('Évangélisation'),('Gestion de culte'),('Caissier(e)'),('Cellule d''appel');
+
 create sequence matricule_seq;
 create table membres(
   id uuid primary key default gen_random_uuid(),
@@ -34,6 +38,7 @@ create table membres(
   nouveau_converti boolean default false, souhaite_membre boolean default false,
   baptise boolean default false, date_bapteme date,
   cellule_id uuid references cellules(id) on delete set null,
+  departement_id uuid references departements(id) on delete set null,
   consentement boolean default false, consentement_date date,
   archive boolean default false, archive_date date, created_at timestamptz default now());
 
@@ -76,7 +81,7 @@ alter table profiles enable row level security;
 create policy "profiles_lecture" on profiles for select to authenticated using (id=auth.uid() or is_active());
 create policy "profiles_admin" on profiles for update to authenticated using (is_admin()) with check (is_admin());
 do $$ declare t text; begin
-  foreach t in array array['membres','cellules','reunions','presences','visites','baptemes','evenements','historique','parametres'] loop
+  foreach t in array array['membres','cellules','departements','reunions','presences','visites','baptemes','evenements','historique','parametres'] loop
     execute format('alter table %I enable row level security', t);
     execute format('create policy "acces_%1$s" on %1$I for all to authenticated using (is_active()) with check (is_active())', t);
   end loop; end $$;

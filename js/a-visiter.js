@@ -1,5 +1,5 @@
 let MEM = [], VIS = [], ABS = [], P;
-boot('a-visiter', 'Membres à visiter', async () => { P = await getParam(); await load(); draw(); });
+boot('a-visiter', 'Membres à contacter', async () => { P = await getParam(); await load(); draw(); });
 async function load() {
   [MEM, VIS, ABS] = await Promise.all([
     fetchAll(() => sb.from('membres').select('id,matricule,nom_prenoms,telephone,photo_url').eq('archive', false).order('nom_prenoms').order('id')),
